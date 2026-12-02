@@ -25,7 +25,7 @@ QString unescapeHtml(const QString &html)
 }
 } // namespace
 
-QString MarkdownRenderer::render(const QByteArray &source)
+QString MarkdownRenderer::render(const QByteArray &source, const QString &themeId)
 {
     QString utf8Text = QString::fromUtf8(source);
 
@@ -97,8 +97,9 @@ QString MarkdownRenderer::render(const QByteArray &source)
         QString diagId = match.captured(1).isEmpty() ? match.captured(2) : match.captured(1);
         QString diagSrc = Diagram::DiagramRenderer::instance().getDiagramSource(diagId);
         
-        QString svg = Diagram::DiagramRenderer::instance().renderSvg(diagSrc, QStringLiteral("github-light"));
-        QString container = QStringLiteral("<div class=\"mermaid-container\" data-diagram-id=\"%1\">%2</div>").arg(diagId, svg);
+        QString svg = Diagram::DiagramRenderer::instance().renderSvg(diagSrc, themeId.isEmpty() ? QStringLiteral("github-light") : themeId);
+        QString encodedSrc = QString::fromLatin1(diagSrc.toUtf8().toBase64());
+        QString container = QStringLiteral("<div class=\"mermaid-container\" data-diagram-id=\"%1\" data-diagram-src=\"%2\">%3</div>").arg(diagId, encodedSrc, svg);
 
         DiagReplacement rep;
         rep.start = match.capturedStart();

@@ -959,25 +959,380 @@ code:not([class*="language-"]) {
 .token.diff-del { color: var(--hl-diff-del); background-color: rgba(239, 68, 68, 0.15); display: inline-block; width: 100%; border-radius: 3px; }
 
 /* --------------------------------------------------------------------------
-   9. Diagrams & Media
+   9. Diagrams, Media, Hero Meta Bar, Lightbox & Interactive Widgets
    -------------------------------------------------------------------------- */
+
+#reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  box-shadow: 0 0 8px var(--accent);
+  z-index: 1200;
+  transition: width 0.08s ease-out;
+  pointer-events: none;
+}
+
+#markdown-wrapper {
+  max-width: var(--reader-max-width, 880px);
+  margin: 0 auto;
+  padding: 24px clamp(18px, 4.5vw, 48px) 120px clamp(18px, 4.5vw, 48px);
+  transition: max-width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#markdown-container {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: var(--reader-font-size, 15.5px);
+}
+
+/* Document Reading Metadata & Typography Bar */
+.doc-meta-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.doc-meta-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.doc-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+}
+
+.doc-meta-chip svg {
+  width: 13.5px;
+  height: 13.5px;
+  fill: var(--accent);
+  opacity: 0.9;
+}
+
+.doc-meta-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.reader-ctrl-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-muted);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.reader-ctrl-btn:last-child {
+  border-right: none;
+}
+.reader-ctrl-btn:hover {
+  color: var(--text-main);
+  background-color: var(--code-header-bg);
+}
+.reader-ctrl-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  background-color: var(--code-header-bg);
+}
+
+/* Heading Anchor Link on Hover */
+h1, h2, h3, h4 {
+  position: relative;
+}
+.heading-anchor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 2px 6px;
+  font-size: 0.65em;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  opacity: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+  text-decoration: none !important;
+}
+h1:hover .heading-anchor-btn,
+h2:hover .heading-anchor-btn,
+h3:hover .heading-anchor-btn,
+h4:hover .heading-anchor-btn {
+  opacity: 1;
+}
+.heading-anchor-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Code Card Header Actions & Line Count */
+.code-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-line-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+.code-card.wrapped .code-content-col pre,
+.code-card.wrapped .code-content-col pre code {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+
+.code-card.collapsed .code-card-body {
+  max-height: 240px;
+}
+
+.code-expand-overlay {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background: linear-gradient(to bottom, transparent, var(--code-bg) 75%);
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  z-index: 5;
+}
+
+.code-card.collapsed .code-expand-overlay {
+  display: flex;
+}
+
+/* Diagram Card */
+.diagram-card {
+  margin: 1.8em 0 2.2em 0;
+  background-color: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.diagram-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 14px;
+  background-color: var(--code-header-bg);
+  border-bottom: 1px solid var(--code-border);
+  user-select: none;
+}
 
 .mermaid-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 2.2em 0;
-  padding: 20px;
+  margin: 0;
+  padding: 24px 20px;
   background-color: var(--code-bg);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
   overflow-x: auto;
+  cursor: zoom-in;
 }
 
 .mermaid-container svg {
   max-width: 100%;
   height: auto;
+}
+
+#markdown-container img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  cursor: zoom-in;
+  transition: transform 0.15s ease;
+}
+
+/* Interactive Task Lists */
+li.interactive-task-item {
+  list-style-type: none;
+  margin-left: -1.4em;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+}
+li.interactive-task-item:hover {
+  background-color: var(--bg-panel);
+}
+li.interactive-task-item input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin-top: 5px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+li.interactive-task-item.task-completed > span.task-label {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* In-Page Search Highlights */
+mark.flashread-find-match {
+  background-color: rgba(245, 158, 11, 0.32);
+  color: inherit;
+  padding: 1px 2px;
+  border-radius: 3px;
+  border-bottom: 1.5px solid #f59e0b;
+}
+mark.flashread-find-match.flashread-find-active {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-bottom-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Floating Bottom-Right Reader Capsule */
+#floating-reader-pill {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  color: var(--text-muted);
+  z-index: 900;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+#floating-reader-pill.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#floating-reader-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  cursor: pointer;
+}
+#floating-reader-pill button:hover {
+  border-color: var(--accent);
+}
+
+/* Fullscreen Lightbox Modal for Diagrams & Images */
+#lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 14, 20, 0.82);
+  backdrop-filter: blur(6px);
+  display: none;
+  flex-direction: column;
+  z-index: 2000;
+  user-select: none;
+}
+#lightbox-overlay.open {
+  display: flex;
+}
+.lightbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background-color: rgba(22, 27, 34, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6edf3;
+  font-size: 13px;
+}
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lightbox-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e6edf3;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lightbox-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.lightbox-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 32px;
+}
+#lightbox-content {
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  background-color: var(--code-bg);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 42px rgba(0, 0, 0, 0.5);
 }
 
 /* --------------------------------------------------------------------------
@@ -999,10 +1354,65 @@ code:not([class*="language-"]) {
   background-color: var(--text-muted);
 }
 
+#webview-drop-overlay {
+  position: fixed;
+  inset: 10px;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 2px dashed var(--accent);
+  background: rgba(9, 105, 218, 0.08);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+#webview-drop-overlay.visible {
+  opacity: 1;
+}
+.webview-drop-pill {
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: var(--bg-page);
+  color: var(--text-main);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  font-size: 14px;
+  font-weight: 600;
+}
+
   </style>
 </head>
 <body>
-  <div id="markdown-container"></div>
+  <div id="webview-drop-overlay">
+    <div class="webview-drop-pill">📂 松开鼠标即可打开 Markdown 文档或添加目录</div>
+  </div>
+  <div id="reading-progress-bar"></div>
+  <div id="markdown-wrapper">
+    <div id="doc-meta-container"></div>
+    <div id="markdown-container"></div>
+  </div>
+  <div id="floating-reader-pill">
+    <span id="floating-progress-text">0%</span>
+    <button id="back-to-top-btn" title="回到顶部">↑ 顶部</button>
+  </div>
+  <div id="lightbox-overlay">
+    <div class="lightbox-toolbar">
+      <span id="lightbox-title">图表与图片放大预览 (滚轮缩放 · 点击背景关闭)</span>
+      <div class="lightbox-actions">
+        <button class="lightbox-btn" id="lb-zoom-out">缩小 -</button>
+        <span id="lb-zoom-label" style="min-width:44px;text-align:center;">100%</span>
+        <button class="lightbox-btn" id="lb-zoom-in">放大 +</button>
+        <button class="lightbox-btn" id="lb-zoom-reset">1:1 重置</button>
+        <button class="lightbox-btn" id="lb-close">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <div id="lightbox-content"></div>
+    </div>
+  </div>
   <script>
 /* PrismJS 1.29.0 - Lightweight syntax highlighter */
 var _self = "undefined" != typeof window ? window : "undefined" != typeof WorkerGlobalScope && self instanceof WorkerGlobalScope ? self : {},
@@ -1465,10 +1875,106 @@ Prism.languages.diff = {
         caution: `<svg viewBox="0 0 16 16" version="1.1"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>`
     };
 
+    let readerFontSize = 15.5;
+    let readerWidthMode = 'standard'; // 'standard' | 'wide' | 'full'
+    let hasRenderedOnce = false;
+    let lastRenderedDocPath = null;
+    let currentSearchQuery = '';
+    let searchMatches = [];
+    let activeSearchIdx = -1;
+    let lightboxScale = 1.0;
+
     function postToHost(msg) {
         if (window.chrome && window.chrome.webview) {
             window.chrome.webview.postMessage(msg);
         }
+    }
+
+    function applyReaderLayoutPrefs() {
+        document.documentElement.style.setProperty('--reader-font-size', readerFontSize + 'px');
+        let maxW = '880px';
+        if (readerWidthMode === 'wide') maxW = '1160px';
+        else if (readerWidthMode === 'full') maxW = '96%';
+        document.documentElement.style.setProperty('--reader-max-width', maxW);
+    }
+
+    function renderMetaToolbar(container) {
+        const metaHost = document.getElementById('doc-meta-container');
+        if (!metaHost) return;
+
+        const text = container.textContent || '';
+        const cjkCount = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
+        const wordTokens = (text.replace(/[\u4e00-\u9fa5]/g, ' ').match(/[a-zA-Z0-9_]+/g) || []).length;
+        const totalWords = cjkCount + wordTokens;
+        if (totalWords === 0) {
+            metaHost.innerHTML = '';
+            return;
+        }
+        const readMins = Math.max(1, Math.ceil(totalWords / 320));
+        const codeCount = container.querySelectorAll('.code-card, pre').length;
+        const diagramCount = container.querySelectorAll('.mermaid-container, .diagram-card').length;
+        const headingCount = container.querySelectorAll('h1, h2, h3, h4').length;
+
+        const clockSvg = `<svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z"></path></svg>`;
+        const docSvg = `<svg viewBox="0 0 16 16"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg>`;
+        const codeSvg = `<svg viewBox="0 0 16 16"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"></path></svg>`;
+
+        let extraChips = '';
+        if (headingCount > 0) {
+            extraChips += `<span class="doc-meta-chip">· ${headingCount} 个章节</span>`;
+        }
+        if (codeCount > 0) {
+            extraChips += `<span class="doc-meta-chip">${codeSvg} ${codeCount} 段代码</span>`;
+        }
+        if (diagramCount > 0) {
+            extraChips += `<span class="doc-meta-chip">· ${diagramCount} 张图表</span>`;
+        }
+
+        metaHost.innerHTML = `
+          <div class="doc-meta-toolbar">
+            <div class="doc-meta-stats">
+              <span class="doc-meta-chip">${clockSvg} 约 ${readMins} 分钟阅读</span>
+              <span class="doc-meta-chip">${docSvg} ${totalWords.toLocaleString()} 字</span>
+              ${extraChips}
+            </div>
+            <div class="doc-meta-controls">
+              <div class="reader-ctrl-group" title="调整阅读字号">
+                <button class="reader-ctrl-btn" id="btn-font-dec">A-</button>
+                <button class="reader-ctrl-btn" id="btn-font-reset">${Math.round(readerFontSize)}px</button>
+                <button class="reader-ctrl-btn" id="btn-font-inc">A+</button>
+              </div>
+              <div class="reader-ctrl-group" title="切换版心阅读宽度">
+                <button class="reader-ctrl-btn ${readerWidthMode === 'standard' ? 'active' : ''}" data-width="standard">标准</button>
+                <button class="reader-ctrl-btn ${readerWidthMode === 'wide' ? 'active' : ''}" data-width="wide">宽屏</button>
+                <button class="reader-ctrl-btn ${readerWidthMode === 'full' ? 'active' : ''}" data-width="full">全宽</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-font-dec').addEventListener('click', () => {
+            readerFontSize = Math.max(12.5, readerFontSize - 1);
+            applyReaderLayoutPrefs();
+            renderMetaToolbar(container);
+        });
+        document.getElementById('btn-font-reset').addEventListener('click', () => {
+            readerFontSize = 15.5;
+            applyReaderLayoutPrefs();
+            renderMetaToolbar(container);
+        });
+        document.getElementById('btn-font-inc').addEventListener('click', () => {
+            readerFontSize = Math.min(22.5, readerFontSize + 1);
+            applyReaderLayoutPrefs();
+            renderMetaToolbar(container);
+        });
+
+        metaHost.querySelectorAll('[data-width]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                readerWidthMode = btn.getAttribute('data-width');
+                applyReaderLayoutPrefs();
+                renderMetaToolbar(container);
+            });
+        });
     }
 
     function enhanceCodeBlocks(container) {
@@ -1495,7 +2001,6 @@ Prism.languages.diff = {
             else if (lang === 'yml') prismLang = 'yaml';
             else if (lang === 'golang') prismLang = 'go';
 
-            // Generate line numbers
             const lines = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
             if (lines.length > 0 && lines[lines.length - 1] === '') {
                 lines.pop();
@@ -1506,7 +2011,6 @@ Prism.languages.diff = {
                 lineNumsHtml += i + '\n';
             }
 
-            // Create card wrapper
             const card = document.createElement('div');
             card.className = 'code-card';
 
@@ -1524,31 +2028,65 @@ Prism.languages.diff = {
             tag.className = 'code-lang-tag';
             tag.innerHTML = `<span>${lang}</span>`;
 
+            const linesBadge = document.createElement('span');
+            linesBadge.className = 'code-line-count';
+            linesBadge.textContent = `${lineCount} lines`;
+
             headerLeft.appendChild(dots);
             headerLeft.appendChild(tag);
+            headerLeft.appendChild(linesBadge);
+
+            const headerRight = document.createElement('div');
+            headerRight.className = 'code-card-header-right';
+
+            // Wrap toggle button
+            const wrapBtn = document.createElement('button');
+            wrapBtn.className = 'code-copy-btn';
+            wrapBtn.innerHTML = `<span>自动换行</span>`;
+            wrapBtn.setAttribute('title', '切换代码自动换行');
+            wrapBtn.addEventListener('click', () => {
+                const isWrapped = card.classList.toggle('wrapped');
+                wrapBtn.classList.toggle('copied', isWrapped);
+            });
+            headerRight.appendChild(wrapBtn);
+
+            // Collapse toggle button for tall code blocks
+            if (lineCount > 20) {
+                const foldBtn = document.createElement('button');
+                foldBtn.className = 'code-copy-btn';
+                foldBtn.innerHTML = `<span>折叠</span>`;
+                foldBtn.setAttribute('title', '折叠/展开长代码块');
+                foldBtn.addEventListener('click', () => {
+                    const isCollapsed = card.classList.toggle('collapsed');
+                    foldBtn.innerHTML = `<span>${isCollapsed ? '展开 (' + lineCount + '行)' : '折叠'}</span>`;
+                });
+                headerRight.appendChild(foldBtn);
+            }
 
             const copySvg = `<svg viewBox="0 0 16 16" version="1.1"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>`;
 
             const copyBtn = document.createElement('button');
             copyBtn.className = 'code-copy-btn';
-            copyBtn.innerHTML = `${copySvg}<span>Copy</span>`;
+            copyBtn.innerHTML = `${copySvg}<span>复制</span>`;
             copyBtn.setAttribute('title', '复制代码');
 
             copyBtn.addEventListener('click', () => {
                 navigator.clipboard.writeText(rawText).then(() => {
                     copyBtn.classList.add('copied');
-                    copyBtn.innerHTML = `<span>✓</span><span>Copied!</span>`;
+                    copyBtn.innerHTML = `<span>✓</span><span>已复制</span>`;
+                    postToHost({ type: 'toast', message: '✓ 代码块已复制到剪贴板' });
                     setTimeout(() => {
                         copyBtn.classList.remove('copied');
-                        copyBtn.innerHTML = `${copySvg}<span>Copy</span>`;
+                        copyBtn.innerHTML = `${copySvg}<span>复制</span>`;
                     }, 2000);
                 }).catch(err => {
                     console.error('Clipboard copy failed:', err);
                 });
             });
 
+            headerRight.appendChild(copyBtn);
             header.appendChild(headerLeft);
-            header.appendChild(copyBtn);
+            header.appendChild(headerRight);
 
             const body = document.createElement('div');
             body.className = 'code-card-body';
@@ -1567,19 +2105,208 @@ Prism.languages.diff = {
             newPre.appendChild(newCode);
             contentCol.appendChild(newPre);
 
+            const expandOverlay = document.createElement('div');
+            expandOverlay.className = 'code-expand-overlay';
+            const expandBtn = document.createElement('button');
+            expandBtn.className = 'code-copy-btn';
+            expandBtn.innerHTML = `<span>↓ 展开全部 ${lineCount} 行代码</span>`;
+            expandBtn.addEventListener('click', () => {
+                card.classList.remove('collapsed');
+            });
+            expandOverlay.appendChild(expandBtn);
+
             body.appendChild(lineNumsCol);
             body.appendChild(contentCol);
+            body.appendChild(expandOverlay);
 
             card.appendChild(header);
             card.appendChild(body);
 
             pre.parentNode.replaceChild(card, pre);
 
-            // Highlight with Prism
             if (window.Prism && Prism.languages[prismLang]) {
                 Prism.highlightElement(newCode);
             } else if (window.Prism && Prism.languages.clike) {
                 Prism.highlightElement(newCode);
+            }
+        });
+    }
+
+    function openLightbox(htmlOrNode, titleText) {
+        const overlay = document.getElementById('lightbox-overlay');
+        const content = document.getElementById('lightbox-content');
+        const titleEl = document.getElementById('lightbox-title');
+        if (!overlay || !content) return;
+
+        lightboxScale = 1.0;
+        content.style.transform = `scale(${lightboxScale})`;
+        document.getElementById('lb-zoom-label').textContent = '100%';
+        if (titleEl && titleText) titleEl.textContent = titleText;
+
+        content.innerHTML = '';
+        if (typeof htmlOrNode === 'string') {
+            content.innerHTML = htmlOrNode;
+        } else if (htmlOrNode instanceof Node) {
+            content.appendChild(htmlOrNode.cloneNode(true));
+        }
+        overlay.classList.add('open');
+    }
+
+    function closeLightbox() {
+        const overlay = document.getElementById('lightbox-overlay');
+        if (overlay) overlay.classList.remove('open');
+    }
+
+    function updateLightboxZoom(delta) {
+        lightboxScale = Math.max(0.4, Math.min(3.2, lightboxScale + delta));
+        const content = document.getElementById('lightbox-content');
+        if (content) content.style.transform = `scale(${lightboxScale})`;
+        const label = document.getElementById('lb-zoom-label');
+        if (label) label.textContent = Math.round(lightboxScale * 100) + '%';
+    }
+
+    // Bind lightbox controls once
+    (function initLightboxEvents() {
+        const stage = document.getElementById('lightbox-stage');
+        if (stage) {
+            stage.addEventListener('click', (e) => {
+                if (e.target === stage) closeLightbox();
+            });
+            stage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                updateLightboxZoom(e.deltaY < 0 ? 0.15 : -0.15);
+            }, { passive: false });
+        }
+        const btnIn = document.getElementById('lb-zoom-in');
+        const btnOut = document.getElementById('lb-zoom-out');
+        const btnReset = document.getElementById('lb-zoom-reset');
+        const btnClose = document.getElementById('lb-close');
+        if (btnIn) btnIn.addEventListener('click', () => updateLightboxZoom(0.2));
+        if (btnOut) btnOut.addEventListener('click', () => updateLightboxZoom(-0.2));
+        if (btnReset) btnReset.addEventListener('click', () => {
+            lightboxScale = 1.0;
+            updateLightboxZoom(0);
+        });
+        if (btnClose) btnClose.addEventListener('click', closeLightbox);
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    })();
+
+    function enhanceDiagramsAndImages(container) {
+        const diagrams = container.querySelectorAll('.mermaid-container');
+        diagrams.forEach((diag) => {
+            if (diag.closest('.diagram-card')) return;
+
+            const card = document.createElement('div');
+            card.className = 'diagram-card';
+
+            const header = document.createElement('div');
+            header.className = 'diagram-card-header';
+
+            const left = document.createElement('div');
+            left.className = 'code-card-header-left';
+            left.innerHTML = `<span class="code-lang-tag">MERMAID DIAGRAM</span>`;
+
+            const right = document.createElement('div');
+            right.className = 'code-card-header-right';
+
+            const encodedSrc = diag.getAttribute('data-diagram-src') || '';
+            if (encodedSrc) {
+                const copySrcBtn = document.createElement('button');
+                copySrcBtn.className = 'code-copy-btn';
+                copySrcBtn.innerHTML = `<span>复制源码</span>`;
+                copySrcBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    try {
+                        const raw = decodeURIComponent(escape(window.atob(encodedSrc)));
+                        navigator.clipboard.writeText(raw).then(() => {
+                            copySrcBtn.classList.add('copied');
+                            copySrcBtn.innerHTML = `<span>✓ 已复制</span>`;
+                            postToHost({ type: 'toast', message: '✓ Mermaid 图表源码已复制' });
+                            setTimeout(() => {
+                                copySrcBtn.classList.remove('copied');
+                                copySrcBtn.innerHTML = `<span>复制源码</span>`;
+                            }, 1800);
+                        });
+                    } catch (err) {}
+                });
+                right.appendChild(copySrcBtn);
+            }
+
+            const zoomBtn = document.createElement('button');
+            zoomBtn.className = 'code-copy-btn';
+            zoomBtn.innerHTML = `<span>🔍 放大预览</span>`;
+            zoomBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLightbox(diag.innerHTML, 'Mermaid 矢量图表预览 (支持滚轮无损缩放)');
+            });
+            right.appendChild(zoomBtn);
+
+            header.appendChild(left);
+            header.appendChild(right);
+
+            diag.parentNode.replaceChild(card, diag);
+            card.appendChild(header);
+            card.appendChild(diag);
+
+            diag.addEventListener('click', () => {
+                openLightbox(diag.innerHTML, 'Mermaid 矢量图表预览 (支持滚轮无损缩放)');
+            });
+        });
+
+        // Clickable images for lightbox
+        container.querySelectorAll('img').forEach((img) => {
+            img.addEventListener('click', () => {
+                openLightbox(img, img.alt || '图片预览');
+            });
+        });
+    }
+
+    function enhanceTaskLists(container) {
+        let taskCounter = 0;
+        const listItems = container.querySelectorAll('li');
+        listItems.forEach((li) => {
+            let checkbox = li.querySelector('input[type="checkbox"]');
+            if (checkbox) {
+                const idx = taskCounter++;
+                li.classList.add('interactive-task-item');
+                checkbox.removeAttribute('disabled');
+                if (checkbox.checked) li.classList.add('task-completed');
+                checkbox.addEventListener('change', () => {
+                    li.classList.toggle('task-completed', checkbox.checked);
+                    postToHost({ type: 'toggleTask', index: idx, checked: checkbox.checked });
+                });
+                return;
+            }
+
+            // Also support raw [ ] / [x] syntax if not converted by MD4C
+            const firstNode = li.firstChild;
+            if (firstNode && firstNode.nodeType === Node.TEXT_NODE) {
+                const m = firstNode.nodeValue.match(/^\s*\[([ xX])\]\s+/);
+                if (m) {
+                    const idx = taskCounter++;
+                    const isChecked = m[1].toLowerCase() === 'x';
+                    firstNode.nodeValue = firstNode.nodeValue.replace(/^\s*\[([ xX])\]\s+/, '');
+                    li.classList.add('interactive-task-item');
+                    if (isChecked) li.classList.add('task-completed');
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.checked = isChecked;
+                    cb.addEventListener('change', () => {
+                        li.classList.toggle('task-completed', cb.checked);
+                        postToHost({ type: 'toggleTask', index: idx, checked: cb.checked });
+                    });
+
+                    const span = document.createElement('span');
+                    span.className = 'task-label';
+                    while (li.firstChild) {
+                        span.appendChild(li.firstChild);
+                    }
+                    li.appendChild(cb);
+                    li.appendChild(span);
+                }
             }
         });
     }
@@ -1596,11 +2323,9 @@ Prism.languages.diff = {
                 const type = match[1].toLowerCase();
                 quote.className = `markdown-alert markdown-alert-${type}`;
                 
-                // Remove [!TYPE] from text
                 firstP.innerHTML = firstP.innerHTML.replace(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*<br\s*\/?>?/i, '')
                                                  .replace(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i, '');
                 
-                // Add header with icon
                 const header = document.createElement('div');
                 header.className = 'markdown-alert-title';
                 header.innerHTML = `${ALERT_ICONS[type] || ''} <span>${type.toUpperCase()}</span>`;
@@ -1615,35 +2340,151 @@ Prism.languages.diff = {
             headingObserver.disconnect();
         }
 
-        const headings = container.querySelectorAll('h1, h2, h3');
+        const headings = container.querySelectorAll('h1, h2, h3, h4, h5, h6');
         if (headings.length === 0) return;
+
+        headings.forEach(h => {
+            const rawTitle = h.textContent.trim();
+            h.setAttribute('data-heading-title', rawTitle);
+            if (!h.id) {
+                h.id = 'heading-' + encodeURIComponent(rawTitle.toLowerCase().replace(/\s+/g, '-'));
+            }
+
+            if (['H1', 'H2', 'H3', 'H4'].includes(h.tagName) && !h.querySelector('.heading-anchor-btn')) {
+                const anchor = document.createElement('a');
+                anchor.className = 'heading-anchor-btn';
+                anchor.textContent = '#';
+                anchor.title = '定位到此章节并复制标题';
+                anchor.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    h.scrollIntoView({ behavior: 'smooth' });
+                    navigator.clipboard.writeText(rawTitle).catch(() => {});
+                    postToHost({ type: 'headingVisible', id: rawTitle });
+                    postToHost({ type: 'toast', message: '✓ 已复制章节标题: ' + rawTitle });
+                });
+                h.appendChild(anchor);
+            }
+        });
 
         headingObserver = new IntersectionObserver((entries) => {
             for (const entry of entries) {
                 if (entry.isIntersecting) {
-                    const id = entry.target.id || entry.target.textContent.trim();
-                    postToHost({ type: 'headingVisible', id: id });
+                    const title = entry.target.getAttribute('data-heading-title') || entry.target.textContent.trim();
+                    postToHost({ type: 'headingVisible', id: title });
                     break;
                 }
             }
         }, {
             root: null,
-            rootMargin: '0px 0px -70% 0px',
+            rootMargin: '0px 0px -68% 0px',
             threshold: 0.1
         });
 
-        headings.forEach(h => {
-            if (!h.id) {
-                h.id = 'heading-' + encodeURIComponent(h.textContent.trim().toLowerCase().replace(/\s+/g, '-'));
-            }
-            headingObserver.observe(h);
-        });
+        headings.forEach(h => headingObserver.observe(h));
     }
+
+    // In-Page Find & Highlight System
+    window.clearDocumentFind = function() {
+        currentSearchQuery = '';
+        searchMatches = [];
+        activeSearchIdx = -1;
+        const container = document.getElementById('markdown-container');
+        if (!container) return;
+        const marks = container.querySelectorAll('mark.flashread-find-match');
+        marks.forEach(mark => {
+            const parent = mark.parentNode;
+            parent.replaceChild(document.createTextNode(mark.textContent), mark);
+            parent.normalize();
+        });
+        postToHost({ type: 'findResult', current: 0, total: 0 });
+    };
+
+    window.findInDocument = function(query, forward) {
+        const container = document.getElementById('markdown-container');
+        if (!container) return;
+
+        const cleanQ = (query || '').trim();
+        if (!cleanQ) {
+            window.clearDocumentFind();
+            return;
+        }
+
+        if (cleanQ.toLowerCase() === currentSearchQuery.toLowerCase() && searchMatches.length > 0) {
+            searchMatches[activeSearchIdx].classList.remove('flashread-find-active');
+            if (forward !== false) {
+                activeSearchIdx = (activeSearchIdx + 1) % searchMatches.length;
+            } else {
+                activeSearchIdx = (activeSearchIdx - 1 + searchMatches.length) % searchMatches.length;
+            }
+            const activeEl = searchMatches[activeSearchIdx];
+            activeEl.classList.add('flashread-find-active');
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            postToHost({ type: 'findResult', current: activeSearchIdx + 1, total: searchMatches.length });
+            return;
+        }
+
+        // Rebuild highlights
+        window.clearDocumentFind();
+        currentSearchQuery = cleanQ;
+        const lowerQ = cleanQ.toLowerCase();
+
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const p = node.parentElement;
+                if (!p) return NodeFilter.FILTER_REJECT;
+                if (p.closest('.code-card-header, .diagram-card-header, .line-numbers-col, .heading-anchor-btn, script, style')) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                return node.nodeValue.toLowerCase().includes(lowerQ) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+        });
+
+        const textNodes = [];
+        while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+        textNodes.forEach(textNode => {
+            const text = textNode.nodeValue;
+            const lowerText = text.toLowerCase();
+            let lastIdx = 0;
+            let idx = lowerText.indexOf(lowerQ, lastIdx);
+            if (idx === -1) return;
+
+            const frag = document.createDocumentFragment();
+            while (idx !== -1) {
+                if (idx > lastIdx) {
+                    frag.appendChild(document.createTextNode(text.slice(lastIdx, idx)));
+                }
+                const mark = document.createElement('mark');
+                mark.className = 'flashread-find-match';
+                mark.textContent = text.slice(idx, idx + cleanQ.length);
+                frag.appendChild(mark);
+                searchMatches.push(mark);
+
+                lastIdx = idx + cleanQ.length;
+                idx = lowerText.indexOf(lowerQ, lastIdx);
+            }
+            if (lastIdx < text.length) {
+                frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+            }
+            textNode.parentNode.replaceChild(frag, textNode);
+        });
+
+        if (searchMatches.length > 0) {
+            activeSearchIdx = 0;
+            searchMatches[0].classList.add('flashread-find-active');
+            searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            postToHost({ type: 'findResult', current: 1, total: searchMatches.length });
+        } else {
+            postToHost({ type: 'findResult', current: 0, total: 0 });
+        }
+    };
 
     // Intercept clicks on links
     document.addEventListener('click', (e) => {
         const a = e.target.closest('a');
-        if (!a) return;
+        if (!a || a.classList.contains('heading-anchor-btn')) return;
 
         const href = a.getAttribute('href');
         if (!href) return;
@@ -1661,36 +2502,83 @@ Prism.languages.diff = {
         }
     });
 
-    // Scroll progress reporter
+    // Back-to-top button
+    const backTopBtn = document.getElementById('back-to-top-btn');
+    if (backTopBtn) {
+        backTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    function updateScrollUI() {
+        const scrollMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = scrollMax > 0 ? Math.max(0, Math.min(1.0, window.scrollY / scrollMax)) : 0;
+        const pct = Math.round(progress * 100);
+
+        const topBar = document.getElementById('reading-progress-bar');
+        if (topBar) {
+            topBar.style.width = (scrollMax > 20 ? pct : 0) + '%';
+        }
+
+        const pill = document.getElementById('floating-reader-pill');
+        const pillText = document.getElementById('floating-progress-text');
+        if (pillText) pillText.textContent = pct + '%';
+        if (pill) {
+            pill.classList.toggle('visible', window.scrollY > 180 && scrollMax > 200);
+        }
+
+        return progress;
+    }
+
     let scrollTimeout = null;
     window.addEventListener('scroll', () => {
+        updateScrollUI();
         if (scrollTimeout) return;
         scrollTimeout = setTimeout(() => {
             scrollTimeout = null;
-            const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
-            if (scrollMax > 0) {
-                const progress = Math.max(0, Math.min(1.0, window.scrollY / scrollMax));
-                postToHost({ type: 'scrollProgress', progress: progress });
-            }
-        }, 60);
+            const progress = updateScrollUI();
+            postToHost({ type: 'scrollProgress', progress: progress });
+        }, 50);
     });
 
     // Public API for C++ host
-    window.updateDocument = function(htmlContent, themeId, scrollPos) {
+    window.updateDocument = function(htmlContent, themeId, scrollPos, docPath) {
         const container = document.getElementById('markdown-container');
         if (!container) return;
+
+        const prevScrollY = window.scrollY;
+        const isSameDoc = (docPath !== undefined && lastRenderedDocPath !== null && docPath === lastRenderedDocPath);
+        if (docPath !== undefined) {
+            lastRenderedDocPath = docPath;
+        }
 
         if (themeId) {
             document.documentElement.setAttribute('data-theme', themeId);
         }
 
+        applyReaderLayoutPrefs();
         container.innerHTML = htmlContent;
         enhanceCodeBlocks(container);
+        enhanceDiagramsAndImages(container);
+        enhanceTaskLists(container);
         enhanceCallouts(container);
+        renderMetaToolbar(container);
         setupHeadingObserver(container);
 
         if (typeof scrollPos === 'number' && scrollPos >= 0) {
             window.scrollTo({ top: scrollPos, behavior: 'instant' });
+        } else if (hasRenderedOnce && isSameDoc) {
+            window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+        hasRenderedOnce = true;
+        updateScrollUI();
+
+        if (currentSearchQuery) {
+            const q = currentSearchQuery;
+            currentSearchQuery = '';
+            window.findInDocument(q, true);
         }
     };
 
@@ -1700,8 +2588,10 @@ Prism.languages.diff = {
 
     window.scrollToHeading = function(titleOrId) {
         const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+        const target = (titleOrId || '').trim();
         for (const h of headings) {
-            if (h.id === titleOrId || h.textContent.trim() === titleOrId.trim()) {
+            const hTitle = (h.getAttribute('data-heading-title') || h.textContent || '').trim();
+            if (h.id === target || hTitle === target) {
                 h.scrollIntoView({ behavior: 'smooth' });
                 return true;
             }
@@ -1712,13 +2602,55 @@ Prism.languages.diff = {
     window.scrollToProgress = function(progress) {
         const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
         if (scrollMax > 0) {
-            window.scrollTo({ top: scrollMax * progress, behavior: 'smooth' });
+            window.scrollTo({ top: scrollMax * progress, behavior: 'instant' });
+            updateScrollUI();
         }
     };
 
     if (window.__latestDoc && window.__latestDoc.html) {
         window.updateDocument(window.__latestDoc.html, window.__latestDoc.theme);
     }
+
+    // External drag-and-drop over WebView2 viewport
+    const dropOverlay = document.getElementById('webview-drop-overlay');
+    let externalDragDepth = 0;
+
+    function isFileDrag(e) {
+        return e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files');
+    }
+
+    window.addEventListener('dragenter', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        externalDragDepth++;
+        if (dropOverlay) dropOverlay.classList.add('visible');
+    });
+
+    window.addEventListener('dragover', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        if (dropOverlay) dropOverlay.classList.add('visible');
+    });
+
+    window.addEventListener('dragleave', (e) => {
+        if (!isFileDrag(e)) return;
+        externalDragDepth = Math.max(0, externalDragDepth - 1);
+        if (externalDragDepth === 0 && dropOverlay) dropOverlay.classList.remove('visible');
+    });
+
+    window.addEventListener('drop', (e) => {
+        externalDragDepth = 0;
+        if (dropOverlay) dropOverlay.classList.remove('visible');
+        if (!isFileDrag(e)) return;
+        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (files.length > 0 && window.chrome && window.chrome.webview
+            && typeof window.chrome.webview.postMessageWithAdditionalObjects === 'function') {
+            e.preventDefault();
+            e.stopPropagation();
+            window.chrome.webview.postMessageWithAdditionalObjects({ type: 'filesDropped' }, files);
+        }
+    });
 
     // Ready signal
     postToHost({ type: 'webviewReady' });

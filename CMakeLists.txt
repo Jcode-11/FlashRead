@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickDialogs2 Svg)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickDialogs2 Svg Network)
 
 include(FetchContent)
 set(BUILD_MD2HTML_EXECUTABLE OFF CACHE BOOL "" FORCE)
@@ -80,7 +80,7 @@ qt_add_qml_module(FlashRead
         resources/FlashRead.png
 )
 
-target_link_libraries(FlashRead PRIVATE Qt6::Quick Qt6::QuickDialogs2 Qt6::Svg md4c-html shlwapi)
+target_link_libraries(FlashRead PRIVATE Qt6::Quick Qt6::QuickDialogs2 Qt6::Svg Qt6::Network md4c-html shlwapi)
 
 if(WIN32)
     add_custom_command(TARGET FlashRead POST_BUILD
